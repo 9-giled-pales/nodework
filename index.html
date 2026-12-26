@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nodework, signal mix</title>
+<meta name="claude:search" content="A dark, glowing sci-fi site for a solo automation engineer on near-black with a faint grid, teal accents and a cyan to yellow gradient. The home page is a slowly spinning 3D ring of colored info cards around a big headline inside a spinning arc with crosshairs; you can drag, scroll or use arrow keys to spin it, and each card opens its own page: services, builds (finished and planned), results, capabilities, process, about and contact. Every page has a tab bar and cards linking to the other pages, plus a contact form and live clocks. Similar to an experimental studio or heads-up-display site.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0d;--ink:#f1f1f1;--mute:#9a9a9a;--t:#2ab3b1;--glow:#ff8a3d;--g:linear-gradient(90deg,#00b8d9,#3fe08a,#ffd54a);--card:#141416;--line:#26262a;--cw:min(270px,40vw)}
+*{box-sizing:border-box;min-width:0}
+html.big{font-size:118%}
+.paused *,.paused *::before{animation-play-state:paused!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 "DM Sans",system-ui,sans-serif;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(600px 400px at 85% 10%,rgba(0,184,217,.16),transparent),radial-gradient(500px 400px at 10% 80%,rgba(255,213,74,.08),transparent),linear-gradient(var(--line) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/64px 64px;opacity:.85}
+a{color:inherit}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+.U{font-family:Unbounded,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.95}
+.m{font:12px/1.4 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.gr{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.o{color:transparent;-webkit-text-stroke:2px var(--ink)}
+header{position:fixed;top:0;left:0;right:0;height:70px;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 20px;transition:background .4s,border-color .4s;border-bottom:1px solid transparent}
+body.sub header{background:rgba(11,11,13,.9);backdrop-filter:blur(10px);border-bottom-color:var(--line)}
+.logo{font:900 18px Unbounded;letter-spacing:.08em;text-decoration:none;text-shadow:2px 0 #00b8d9,-2px 0 #ffd54a;min-width:7.5ch}
+.right{display:flex;gap:8px;align-items:center}
+.ic{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(20,20,22,.7);color:inherit;cursor:pointer;font:600 13px "DM Sans"}
+.ic[aria-pressed=true]{border-color:var(--t);color:var(--t)}
+.btn{display:inline-block;padding:12px 22px;border-radius:99px;border:1px solid var(--ink);outline:1px solid rgba(255,255,255,.22);outline-offset:4px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px;transition:.3s;background:none;cursor:pointer;font-family:inherit}
+.btn:hover,.btn.f{background:var(--ink);color:var(--bg)}
+.hb{padding:9px 18px;font-size:14px}
+.eye{display:inline-block;border:1px solid var(--t);color:var(--t);border-radius:99px;padding:5px 14px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:20px}
+
+/* home: the spinning ring */
+#stage{position:fixed;inset:0;overflow:hidden;isolation:isolate;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;transition:opacity .6s,transform .8s cubic-bezier(.2,.7,.1,1),filter .6s}
+#stage.drag{cursor:grabbing}
+body.sub #stage{opacity:0;transform:scale(1.14);filter:blur(8px);pointer-events:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.3;pointer-events:none}
+.arc{position:absolute;left:50%;top:50%;width:min(86vw,820px);aspect-ratio:1;translate:-50% -50%;border:1px solid var(--line);border-radius:50%;border-top-color:var(--t);border-right-color:rgba(255,213,74,.5);animation:sp 18s linear infinite;pointer-events:none;z-index:-1}
+@keyframes sp{to{transform:rotate(360deg)}}
+.x{position:absolute;font:20px "IBM Plex Mono";color:var(--mute);z-index:-1}
+.ttl{position:absolute;left:50%;top:50%;transform:translate(-50%,-76%);width:min(92vw,900px);text-align:center;z-index:50;pointer-events:none;text-shadow:0 2px 24px rgba(11,11,13,.9)}
+.ttl .eye{margin-bottom:14px;background:rgba(11,11,13,.6)}
+.ttl h1{font-size:clamp(26px,5.2vw,72px);margin:0}
+.ttl h1 span{display:block}
+#sw{min-height:1em}
+.ring{position:absolute;inset:0}
+.pc{position:absolute;left:50%;top:50%;width:var(--cw);min-height:206px;border-radius:18px;padding:16px;display:grid;gap:8px;align-content:start;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.15);will-change:transform,opacity;transition:border-color .3s,box-shadow .3s;-webkit-user-drag:none}
+.pc b{font:700 clamp(15px,1.7vw,20px)/1.1 Unbounded;text-transform:uppercase}
+.pc div{background:rgba(255,255,255,.08);border-radius:8px;padding:6px 10px;font:12px/1.35 "IBM Plex Mono"}
+.pc .go{color:#fff;margin-top:2px}
+.pc.front{border-color:var(--t);box-shadow:0 0 0 1px var(--t),0 24px 70px rgba(42,179,177,.28)}
+.pc:focus-visible{outline:2px solid #ffd54a;outline-offset:4px}
+.rule{position:absolute;left:20px;right:20px;bottom:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;padding-top:10px;gap:10px;z-index:60;pointer-events:none}
+
+/* subpages */
+.page{position:fixed;left:0;right:0;top:70px;bottom:0;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;opacity:0;transform:translateY(40px);transition:opacity .4s,transform .5s,visibility 0s .5s;z-index:10}
+.page.on{visibility:visible;opacity:1;transform:none;transition:opacity .5s .25s,transform .8s .25s cubic-bezier(.2,.7,.1,1),visibility 0s 0s}
+.pbar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:10px 20px;overflow-x:auto;scrollbar-width:none;background:rgba(11,11,13,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.pbar::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;padding:7px 14px;border-radius:99px;border:1px solid var(--line);font:12px "IBM Plex Mono";text-transform:uppercase;letter-spacing:.05em;text-decoration:none;color:var(--mute);transition:.3s}
+.tab:hover{color:var(--ink);border-color:var(--mute)}
+.tab[aria-current=page]{border-color:var(--t);color:var(--t)}
+.tab.back{color:var(--ink);border-color:var(--ink)}
+section.sec{padding:70px 0 90px}
+h2{font-size:clamp(32px,5vw,68px);margin:0 0 28px;outline:none}
+.lead{color:var(--mute);max-width:56ch;margin:-8px 0 40px}
+.band{border-block:1px solid var(--line);padding:18px 0;overflow:hidden;margin-bottom:40px}
+.band div{display:flex;gap:40px;width:max-content;animation:mq 24s linear infinite;font:700 clamp(20px,3vw,36px) Unbounded;text-transform:uppercase}
+.band i{color:var(--t);font-style:normal}
+@keyframes mq{to{transform:translateX(-50%)}}
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sv{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;transition:border-color .3s,transform .4s}
+.sv:hover{border-color:var(--t);transform:translateY(-6px)}
+.sv svg{width:40px;height:40px;stroke:var(--t);fill:none;stroke-width:1.4;margin-bottom:20px}
+.sv h3{font:700 17px Unbounded;margin:0 0 8px;text-transform:uppercase}
+.sv p{color:var(--mute);margin:0;font-size:15px}
+.reel{border-radius:20px;overflow:hidden;position:relative;aspect-ratio:21/8;margin-bottom:28px;border:1px solid var(--line)}
+.reel canvas{width:100%;height:100%;display:block}
+.reel b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:900 clamp(18px,4.4vw,56px)/1 Unbounded;text-transform:uppercase;padding:20px}
+.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.bc{border-radius:18px;padding:16px;display:grid;gap:8px;align-content:start;border:1px solid rgba(255,255,255,.15)}
+.bc b{font:700 17px/1.1 Unbounded;text-transform:uppercase}
+.bc div{background:rgba(255,255,255,.08);border-radius:8px;padding:6px 10px;font:12px "IBM Plex Mono"}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:40px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px}
+.stat b{display:block;font:900 clamp(36px,5vw,64px)/1 Unbounded;margin-bottom:12px}
+.stat p{margin:0;color:var(--mute)}
+blockquote{margin:0;border-left:2px solid var(--t);padding:8px 0 8px 24px;font:500 clamp(20px,2.6vw,30px)/1.35 "DM Sans"}
+blockquote cite{display:block;margin-top:14px;font:12px "IBM Plex Mono";text-transform:uppercase;color:var(--mute);font-style:normal}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:18px 0;border-bottom:1px solid var(--line);font-size:18px}
+th{font:12px "IBM Plex Mono";text-transform:uppercase;color:var(--mute);font-weight:400}
+td:last-child,th:last-child{text-align:right}
+td:last-child{color:var(--t)}
+tbody tr{animation:in .4s both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.more{margin-top:24px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.st{border-top:2px solid var(--t);padding-top:20px}
+.st b{font:900 44px Unbounded}
+.st h4{margin:8px 0;font-size:19px}.st p{color:var(--mute);font-size:15px;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:start}
+.two p{color:var(--mute);margin:0 0 18px}
+.facts{display:grid;gap:10px}
+.facts div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:12px 0}
+.facts span:last-child{color:var(--ink);text-align:right}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input,textarea{background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:16px "DM Sans";padding:14px}
+input:focus,textarea:focus{outline:2px solid var(--t)}
+.full{grid-column:1/-1}
+.nx{border-top:1px solid var(--line);padding:60px 0 70px}
+.nx a.big{display:inline-block;text-decoration:none;font:900 clamp(26px,4.4vw,56px)/1 Unbounded;text-transform:uppercase;margin:8px 0 40px}
+.nx a.big:hover .gr{filter:brightness(1.2)}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mc{border-radius:16px;padding:16px;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.15);display:grid;gap:6px;transition:transform .35s,border-color .3s}
+.mc:hover,.mc:focus-visible{transform:translateY(-4px);border-color:var(--t)}
+.mc b{font:700 15px Unbounded;text-transform:uppercase}
+.mc p{margin:0;font-size:14px;color:#cfd6d6}
+footer{border-top:1px solid var(--line);padding:36px 20px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:end}
+footer .c{display:flex;gap:32px}
+footer b{display:block;font:300 28px "DM Sans";color:var(--ink)}
+.r{opacity:0;filter:blur(10px);transform:translateY(30px);transition:opacity 1s,filter 1s,transform 1s cubic-bezier(.2,.7,.1,1)}.r.in{opacity:1;filter:none;transform:none}
+@media(max-width:860px){.svc,.stats{grid-template-columns:1fr}.steps,.bgrid,.mini{grid-template-columns:repeat(2,minmax(0,1fr))}.two,form{grid-template-columns:1fr}}
+@media(max-width:600px){:root{--cw:42vw}.pc{min-height:196px;padding:12px}.pc div{font-size:11px;padding:5px 8px}td:nth-child(2),th:nth-child(2){display:none}.rule span:nth-child(2),.hb{display:none}.bgrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.r{opacity:1;filter:none;transform:none}}
+.lk{color:var(--t);text-decoration:underline;text-underline-offset:3px}
+h3.sub{font:700 clamp(18px,2vw,24px) Unbounded;text-transform:uppercase;margin:44px 0 14px}
+.bc{position:relative}
+.bc .tag{justify-self:start;border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:2px 10px;font:11px "IBM Plex Mono";text-transform:uppercase;letter-spacing:.06em}
+.bc.plan{border-style:dashed;border-color:rgba(255,213,74,.5)}
+.bc.plan .tag{border-color:#ffd54a;color:#ffd54a}
+</style>
+</head>
+<body>
+<header id="hd"><a class="logo" href="#all" id="logo" aria-label="Home, all pages">NODEWORK</a><div class="right"><a class="btn f hb" href="#contact">Get in touch</a><button class="ic" id="pause" aria-pressed="false" aria-label="Pause motion">❚❚</button><button class="ic" id="bigger" aria-pressed="false" aria-label="Larger text">A+</button></div></header>
+
+<main>
+<div id="stage" tabindex="-1" aria-label="Pages. Drag, scroll or use the arrow keys to spin, and pick a card to open it.">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div class="arc" aria-hidden="true"></div>
+  <span class="x" style="top:18%;left:10%" aria-hidden="true">+</span><span class="x" style="top:22%;right:12%" aria-hidden="true">+</span><span class="x" style="bottom:26%;left:16%" aria-hidden="true">+</span><span class="x" style="bottom:22%;right:9%" aria-hidden="true">+</span>
+  <div class="ttl"><span class="eye" id="heroEye"></span>
+    <h1 class="U"><span id="h1a"></span><span><span class="o" id="h1b"></span> <span class="gr" id="sw"></span></span><span id="h1c"></span></h1></div>
+  <nav class="ring" id="ring" aria-label="Pages"></nav>
+  <div class="rule m"><span id="ruleL"></span><span id="ruleM"></span><span id="hint">drag or scroll to spin · tap a card</span></div>
+</div>
+
+<section class="page" id="p-services" aria-labelledby="h-services"><div class="pbar"></div>
+  <div class="w sec"><span class="eye">Services</span><h2 class="U r" id="h-services" tabindex="-1"></h2><p class="lead r" id="svcIntro"></p></div>
+  <div class="band" aria-hidden="true"><div id="band"></div></div>
+  <div class="w"><div class="svc" id="svc"></div></div>
+  <div class="tail"></div></section>
+
+<section class="page" id="p-builds" aria-labelledby="h-builds"><div class="pbar"></div>
+  <div class="w sec"><span class="eye">Builds</span><h2 class="U r" id="h-builds" tabindex="-1"></h2>
+  <div class="reel r"><canvas id="cv2" aria-hidden="true"></canvas><b>Know-how in.<br><span class="gr">Busywork out.</span></b></div>
+  <h3 class="sub r" id="doneHead"></h3><div class="bgrid" id="bDone"></div>
+  <h3 class="sub r" id="planHead"></h3><p class="lead r" id="planIntro"></p><div class="bgrid" id="bPlan"></div></div>
+  <div class="tail"></div></section>
+
+<section class="page" id="p-results" aria-labelledby="h-results"><div class="pbar"></div>
+  <div class="w sec"><span class="eye">Results</span><h2 class="U r" id="h-results" tabindex="-1"></h2>
+  <div class="stats" id="stats"></div>
+  <blockquote class="r"><span id="quote"></span><cite id="quoteBy"></cite></blockquote></div>
+  <div class="tail"></div></section>
+
+<section class="page" id="p-capabilities" aria-labelledby="h-capabilities"><div class="pbar"></div>
+  <div class="w sec"><span class="eye">Capabilities</span><h2 class="U r" id="h-capabilities" tabindex="-1"></h2>
+  <table><thead><tr><th>Skill</th><th>Area</th><th>Tools</th></tr></thead><tbody id="tb"></tbody></table>
+  <button class="btn more" id="more">Load more</button></div>
+  <div class="tail"></div></section>
+
+<section class="page" id="p-process" aria-labelledby="h-process"><div class="pbar"></div>
+  <div class="w sec"><span class="eye">Process</span><h2 class="U r" id="h-process" tabindex="-1"></h2><div class="steps" id="steps"></div></div>
+  <div class="tail"></div></section>
+
+<section class="page" id="p-about" aria-labelledby="h-about"><div class="pbar"></div>
+  <div class="w sec"><span class="eye">About</span><h2 class="U r" id="h-about" tabindex="-1"></h2>
+  <div class="two"><div class="r" id="aboutText"></div><div class="facts m r" id="facts"></div></div></div>
+  <div class="tail"></div></section>
+
+<section class="page" id="p-contact" aria-labelledby="h-contact"><div class="pbar"></div>
+  <div class="w sec"><span class="eye">Contact</span><h2 class="U r" id="h-contact" tabindex="-1"></h2>
+  <p class="lead r" id="contactIntro"></p>
+  <form id="f" class="r"><label>Name<input id="fn" autocomplete="name" required></label><label>Email<input id="fe" type="email" autocomplete="email" required></label><label class="full">What would you automate first?<textarea id="fm" rows="4"></textarea></label><div class="full"><button class="btn f">Send</button> <span id="ok" aria-live="polite" style="color:var(--t);margin-left:12px"></span></div></form></div>
+  <div class="tail"></div></section>
+</main>
+<script>
+{
+/* =====================================================================
+   EDIT YOUR SITE TEXT HERE
+   Everything the site says lives in this SITE block. Change the words
+   between the quote marks and save. Keep the quote marks and commas.
+   - Cards on the home ring: SITE.cards (title, label, 3 lines, blurb, color)
+   - Each page: SITE.services, SITE.builds, SITE.results, SITE.capabilities,
+     SITE.process, SITE.about, SITE.contact
+   - A build's status is 'built' (done) or 'planned' (on your list).
+     When you finish a planned build, change it to 'built' and add a result.
+   - Words in [square brackets] are placeholders still to fill in.
+   ===================================================================== */
+const SITE={
+ brand:'NODEWORK',
+ name:'Joseph Chapman',
+ location:'Camarillo, CA',
+ email:'Chapman.jc8638@gmail.com',
+ linkedin:'https://www.linkedin.com/in/joseph-chapman-692092359',
+ hero:{eyebrow:'Network automation', top:'Stop doing', outline:'your', words:['configs','alerts','backups','handoffs','audits','tickets'], bottom:'by hand.'},
+
+ // Home ring cards, in order. "page" links the card to its page: don't change it.
+ cards:[
+  {page:'services',     title:'Services',     label:'what I automate',  color:'#0f2b33', lines:['Device provisioning','Monitoring & alerts','Firewall & VPN'], blurb:'Six kinds of network busywork I take off your plate.'},
+  {page:'builds',       title:'Builds',       label:'built + planned',  color:'#2a1d40', lines:['Provisioning scripts','Azure VPN Gateway','+ 7 planned builds'], blurb:'What I have built, and what I am building next.'},
+  {page:'results',      title:'Results',      label:'what it gives back',color:'#3a2416', lines:['15 hrs a week saved','~$20K a year','6,000+ devices'], blurb:'Numbers from my provisioning and NOC work.'},
+  {page:'capabilities', title:'Capabilities', label:'12 skills',        color:'#13301f', lines:['BGP · OSPF','MikroTik · Cisco','Zabbix · Nautobot'], blurb:'Routing, wireless, security, cloud and scripting.'},
+  {page:'process',      title:'Process',      label:'4 steps',          color:'#3a1624', lines:['Map','Build','Prove, then hand over'], blurb:'How a project runs from first call to hand-over.'},
+  {page:'about',        title:'About',        label:'who builds it',    color:'#22223a', lines:['Joseph Chapman','Tier 3 NOC · Network Eng.','CCNA · Security+ · Azure'], blurb:'Who I am and where I work.'},
+  {page:'contact',      title:'Contact',      label:"let's talk",       color:'#163a40', lines:['Camarillo, CA','Email or LinkedIn','Reply in [N] days'], blurb:'Send a note about what you want automated.'}
+ ],
+
+ services:{heading:['What I','automate'], intro:"I'm Joseph Chapman, a Tier 3 NOC technician and network engineer. I build automation that removes manual provisioning and diagnostic work.",
+  band:['Provisioning','Monitoring','Firewalls','VPN','Azure','Runbooks'],
+  items:[
+   ['Device provisioning','Python scripts that set up gear so nobody types it in by hand.'],
+   ['Monitoring & alerts','Zabbix and SNMP checks that catch loss and latency early.'],
+   ['Firewall & VPN','SonicWall, Fortinet and ASA rules, NAT and VPNs, set up and audited.'],
+   ['Azure networking','VPN Gateways with certificate sign-in for remote teams.'],
+   ['Troubleshooting','Faults traced from the customer end back to the tower and core.'],
+   ['Documentation','Config changes and runbooks written down so the team can follow them.']]},
+
+ builds:{heading:['Builds','in orbit'], doneHeading:'Built', planHeading:'On the bench',
+  planIntro:'Next up, in the order I plan to build them. Each one becomes a finished build here when it is done.',
+  items:[
+   // [name, area, card color, [three short lines], status]
+   ['Device provisioning','python','#0f2b33',['Provisioning steps scripted','Manual setup removed','15 hrs a week saved'],'built'],
+   ['Azure VPN Gateway','cloud networking','#2a1d40',['Certificate sign-in','Site-to-site via NordLayer','Remote staff access'],'built'],
+   ['Cisco training lab','training','#3a2416',['GNS + Dynamips','16 ASA firewalls','40+ routers and switches'],'built'],
+   ['Network health watch','monitoring','#13301f',['Zabbix + The Dude','SNMP polling','6,000+ devices'],'built'],
+   ['RouterOS config backup','mikrotik · git','#163a40',['Nightly export from each router','Changes diffed','Saved to Git'],'planned'],
+   ['Nautobot inventory sync','source of truth','#2a1d40',['Live MikroTik data pulled','Compared with Nautobot','Drift report'],'planned'],
+   ['Zabbix alert enrichment','monitoring','#3a1624',['Alert comes in','Site + customer added from Nautobot','Sent to Slack'],'planned'],
+   ['RouterOS version audit','maintenance','#2f3a16',['Versions collected','Checked against target','Upgrade list'],'planned'],
+   ['Shift handoff writer','noc operations','#3a2416',['Last 12 hrs of alerts','Open tickets added','Handoff drafted'],'planned'],
+   ['Tower outage notice','customer comms','#22223a',['Tower goes down in Zabbix','Customers found in NetSuite','Notice drafted'],'planned'],
+   ['Billing vs service check','netsuite · nautobot','#13301f',['Active services in NetSuite','Matched to live devices','Mismatch report'],'planned']]},
+
+ results:{heading:['What it','gives back'],
+  stats:[['15 hrs','of manual provisioning work saved each week with Python scripts'],['~$20K','a year saved by that same provisioning automation'],['6,000+','devices across 200+ tower sites monitored and troubleshot']],
+  quote:'“[A quote from a teammate or client about the time your automation saved them.]”', quoteBy:'[Name] · [Role, Company]'},
+
+ capabilities:{heading:['What I can','build'], perPage:6,
+  rows:[
+   ['Device provisioning scripts','automation','Python'],
+   ['Windows and endpoint scripts','automation','PowerShell, Intune'],
+   ['Network monitoring','monitoring','Zabbix, The Dude, SNMP'],
+   ['Source of truth','inventory','Nautobot'],
+   ['Dynamic routing','routing','BGP, OSPF'],
+   ['Wireless ISP fleets','wireless','MikroTik, Ubiquiti, Cambium, Mimosa'],
+   ['Routing and switching','enterprise','Cisco, Arista, Meraki'],
+   ['Firewalls','security','ASA, SonicWall, Fortinet'],
+   ['Site-to-site and remote VPN','security','Azure VPN Gateway, NordLayer'],
+   ['Cloud networking','cloud','Azure, AWS'],
+   ['Incident response','operations','Tier 3 escalations'],
+   ['Ticket workflows','service desk','Zendesk, Jira, Slack']]},
+
+ process:{heading:['Four steps,','no surprises'],
+  steps:[['Map','We look at what your team does by hand.'],['Build','I build the automation in your tools.'],['Prove','It runs beside your team until it matches.'],['Hand over','You get it, the docs and support.']]},
+
+ about:{heading:["Hi, I'm",'Joseph Chapman'],
+  text:["I'm a Tier 3 NOC technician at Geolinks, a wireless ISP, and a network engineer at EMR CPR, a managed service provider. I monitor and troubleshoot a service-provider network of 6,000+ devices across 200+ tower sites.",
+        "I also run enterprise firewalls, VPNs and Azure networking, and I build Python automation that removes manual provisioning and diagnostic work.",
+        "[How you like to work with a client: remote, on site, short projects or ongoing support.]"],
+  facts:[['Based in','Camarillo, CA'],['Now','Tier 3 NOC, Geolinks · Network Engineer, EMR CPR'],['In IT since','2021'],['Certifications','CCNA, Security+, Azure Administrator Associate, A+'],['Scripting','Python, PowerShell'],['Availability','[Open for new work]']]},
+
+ contact:{heading:["Let's",'talk'], intro:'Tell me what your team does by hand. I usually reply within [N] days.'},
+ footerNote:'The quote is a placeholder. The form is a preview.'
+};
+/* ======================= end of the text block ======================= */
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let paused=reduce;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const head2=([a,b])=>`${esc(a)} <span class="gr">${esc(b)}</span>`;
+const ch='!<>-_/[]{}=+*^?#01';
+const scr=(el,to,sp=35)=>{if(paused){el.textContent=to;return}let k=0;const run=()=>{el.textContent=[...to].map((c,i)=>i<k||c===' '?c:ch[Math.random()*ch.length|0]).join('');if(k++<to.length)setTimeout(run,sp)};run()};
+
+/* home text */
+$('logo').textContent=SITE.brand;scr($('logo'),SITE.brand,50);
+$('heroEye').textContent=SITE.hero.eyebrow;$('h1a').textContent=SITE.hero.top;$('h1b').textContent=SITE.hero.outline;$('h1c').textContent=SITE.hero.bottom;
+const words=SITE.hero.words;let wi=0;const sw=$('sw');sw.textContent=words[0];
+setInterval(()=>{if(paused||document.body.classList.contains('sub'))return;wi=(wi+1)%words.length;scr(sw,words[wi])},2600);
+$('ruleL').textContent=SITE.location;$('ruleM').textContent=(SITE.brand+' / '+SITE.name).toLowerCase();
+
+/* home ring cards */
+const pages=SITE.cards,ids=pages.map(p=>p.page),n=pages.length,TAU=Math.PI*2,step=TAU/n;
+const grad=c=>`linear-gradient(150deg,${c},#0b0b0d)`;
+const ring=$('ring');
+ring.innerHTML=pages.map((p,i)=>`<a class="pc" href="#${p.page}" draggable="false" style="background:${grad(p.color)}"><span class="m" style="color:#bfe">0${i+1} · ${esc(p.label)}</span><b>${esc(p.title)}</b>${p.lines.map(x=>`<div>▸ ${esc(x)}</div>`).join('')}<span class="go m">Open →</span></a>`).join('');
+const cards=[...ring.children];
+
+/* tab bar, links to the other pages, and footer on every page */
+const mail=`<a class="lk" href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>`,li=`<a class="lk" href="${esc(SITE.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`;
+const foot=`<footer class="m"><span>© ${esc(SITE.name)} · ${mail} · ${esc(SITE.location)}<br>${esc(SITE.footerNote)}</span><div class="c"><span>local<b class="c1">--:--</b></span><span>utc<b class="c2">--:--</b></span></div></footer>`;
+ids.forEach((id,i)=>{const pg=$('p-'+id);
+ pg.querySelector('.pbar').innerHTML=`<a class="tab back" href="#all">← All pages</a>`+pages.map(p=>`<a class="tab" href="#${p.page}"${p.page===id?' aria-current="page"':''}>${esc(p.title)}</a>`).join('');
+ const nx=pages[(i+1)%n],others=pages.filter(p=>p.page!==id);
+ pg.querySelector('.tail').innerHTML=`<div class="nx"><div class="w"><span class="m">Next page</span><br><a class="big" href="#${nx.page}">${esc(nx.title)} <span class="gr">→</span></a><p class="m" style="margin:0 0 16px">More pages</p><nav class="mini" aria-label="Other pages">${others.map(p=>`<a class="mc" href="#${p.page}" style="background:${grad(p.color)}"><span class="m" style="color:#bfe">${esc(p.label)}</span><b>${esc(p.title)}</b><p>${esc(p.blurb)}</p></a>`).join('')}</nav></div></div>`+foot});
+
+/* services */
+const S=SITE.services;$('h-services').innerHTML=head2(S.heading);$('svcIntro').textContent=S.intro;
+const bandRow=S.band.map(w=>`${esc(w)} <i>●</i>`).join(' ');$('band').innerHTML=bandRow+' '+bandRow;
+const ic=['M4 12h4l3-8 4 16 3-8h2','M4 6h16M4 12h16M4 18h16','M12 3l9 5v8l-9 5-9-5V8z','M6 3h12v18H6zM9 7h6M9 11h6','M8 12l3 3 5-6','M4 4v16h16'];
+$('svc').innerHTML=S.items.map(([h,p],i)=>`<div class="sv r" style="transition-delay:${(i%3)*.08}s"><svg viewBox="0 0 24 24"><path d="${ic[i%ic.length]}"/></svg><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+
+/* builds */
+const B=SITE.builds;$('h-builds').innerHTML=`${esc(B.heading[0])} <span class="o">${esc(B.heading[1])}</span>`;
+$('doneHead').textContent=B.doneHeading;$('planHead').textContent=B.planHeading;$('planIntro').textContent=B.planIntro;
+let pn=0;const bcard=([h,k,c,l,s],i)=>{const plan=s!=='built';if(plan)pn++;return `<div class="bc r${plan?' plan':''}" style="background:${grad(c)};transition-delay:${(i%4)*.07}s"><span class="tag">${plan?'planned · '+String(pn).padStart(2,'0'):'built'}</span><span class="m" style="color:#bfe">${esc(k)}</span><b>${esc(h)}</b>${l.map(x=>`<div>▸ ${esc(x)}</div>`).join('')}</div>`};
+$('bDone').innerHTML=B.items.filter(b=>b[4]==='built').map(bcard).join('');
+$('bPlan').innerHTML=B.items.filter(b=>b[4]!=='built').map(bcard).join('');
+if(!$('bPlan').children.length){$('planHead').hidden=$('planIntro').hidden=true}
+
+/* results */
+const RS=SITE.results;$('h-results').innerHTML=head2(RS.heading);
+$('stats').innerHTML=RS.stats.map(([b,p])=>`<div class="stat r"><b class="gr">${esc(b)}</b><p>${esc(p)}</p></div>`).join('');
+$('quote').textContent=RS.quote;$('quoteBy').textContent=RS.quoteBy;
+
+/* capabilities */
+const C=SITE.capabilities;$('h-capabilities').innerHTML=head2(C.heading);
+let shown=C.perPage;const tb=$('tb'),more=$('more');
+const dr=()=>{tb.innerHTML=C.rows.slice(0,shown).map((r,i)=>`<tr style="animation-delay:${(i%C.perPage)*.05}s">${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');more.hidden=shown>=C.rows.length};dr();
+more.addEventListener('click',()=>{shown+=C.perPage;dr()});
+
+/* process */
+$('h-process').innerHTML=head2(SITE.process.heading);
+$('steps').innerHTML=SITE.process.steps.map(([h,p],i)=>`<div class="st r" style="transition-delay:${i*.1}s"><b class="gr">${i+1}</b><h4>${esc(h)}</h4><p>${esc(p)}</p></div>`).join('');
+
+/* about */
+const A=SITE.about;$('h-about').innerHTML=head2(A.heading);
+$('aboutText').innerHTML=A.text.map(t=>`<p>${esc(t)}</p>`).join('');
+$('facts').innerHTML=A.facts.map(([k,v])=>`<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('');
+
+/* contact */
+$('h-contact').innerHTML=head2(SITE.contact.heading);
+$('contactIntro').innerHTML=`${esc(SITE.contact.intro)} Email ${mail} or find me on ${li}.`;
+$('f').addEventListener('submit',e=>{e.preventDefault();$('ok').textContent='Preview only: this form needs your email hooked up.';e.target.reset()});
+
+const ck=()=>{const d=new Date(),a=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),b=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',timeZone:'UTC'});document.querySelectorAll('.c1').forEach(e=>e.textContent=a);document.querySelectorAll('.c2').forEach(e=>e.textContent=b)};ck();setInterval(ck,15000);
+
+/* reveal on scroll inside a page */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');io.unobserve(e.target)}),{threshold:.15});
+const reveal=pg=>pg.querySelectorAll('.r').forEach(el=>{el.classList.remove('in');io.observe(el)});
+
+/* spinning ring: each card is drawn flat and stacked by depth, so cards never cut through each other */
+const stage=$('stage'),body=document.body;
+let rot=0,vel=0,target=null,lastAct=0,hover=false,drag=null,moved=false,snapPending=false,wt;
+const now=()=>performance.now();
+const near=t=>t+TAU*Math.round((rot-t)/TAU);
+const snap=()=>near(Math.round(rot/step)*step);
+const frontOf=i=>near(-i*step);
+const touch=()=>{lastAct=now();target=null};
+const render=()=>{const R=Math.min(innerWidth*.42,460),Ry=Math.min(innerHeight*.27,250);
+ cards.forEach((el,i)=>{const a=i*step+rot,s=Math.sin(a),c=Math.cos(a),d=(c+1)/2;
+  el.style.transform=`translate(-50%,-50%) translate(${(s*R).toFixed(1)}px,${(c*Ry).toFixed(1)}px) perspective(900px) rotateY(${(s*32).toFixed(2)}deg) scale(${(.56+.44*d).toFixed(3)})`;
+  el.style.zIndex=Math.round(d*100);el.style.opacity=(.25+.75*d**1.5).toFixed(3);el.classList.toggle('front',c>.96)})};
+
+stage.addEventListener('wheel',e=>{if(body.classList.contains('sub'))return;e.preventDefault();const dy=(Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX)*(e.deltaMode===1?16:1);touch();snapPending=false;
+ if(reduce){rot-=Math.sign(dy)*step;rot=snap();return}
+ vel=Math.max(-.09,Math.min(.09,vel-dy*.00028));clearTimeout(wt);wt=setTimeout(()=>{snapPending=true},140)},{passive:false});
+stage.addEventListener('pointerdown',e=>{if(e.button>0)return;drag={x:e.clientX,r:rot,lx:e.clientX,lt:now()};moved=false;vel=0;touch()});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6){moved=true;stage.classList.add('drag')}
+ if(moved){rot=drag.r+dx*.006;const t=now(),dt=Math.max(t-drag.lt,1);vel=(e.clientX-drag.lx)*.006*Math.min(16/dt,1.5);drag.lx=e.clientX;drag.lt=t;lastAct=t}});
+const up=()=>{if(!drag)return;drag=null;stage.classList.remove('drag');if(moved){snapPending=true;if(reduce){vel=0}}};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+cards.forEach((el,i)=>{
+ el.addEventListener('click',e=>{if(moved){e.preventDefault();moved=false}});
+ el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true});
+ el.addEventListener('pointerleave',()=>{hover=false});
+ el.addEventListener('focus',()=>{touch();target=frontOf(i);if(reduce)rot=target});});
+stage.addEventListener('keydown',e=>{if(body.classList.contains('sub'))return;const k=e.key;if(k!=='ArrowRight'&&k!=='ArrowLeft')return;e.preventDefault();touch();
+ const t=snap()+(k==='ArrowRight'?-step:step);target=t;if(reduce)rot=t;const i=((Math.round(-t/step)%n)+n)%n;cards[i].focus({preventScroll:true});target=t});
+
+/* aurora behind the ring and on the builds page */
+const aur=(cv,t)=>{const x=cv.getContext&&cv.getContext('2d');if(!x)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ x.globalCompositeOperation='source-over';x.fillStyle='#0b0b10';x.fillRect(0,0,w,h);x.globalCompositeOperation='lighter';
+ ['#00b8d9','#3fe08a','#ffd54a','#2ab3b1'].forEach((c,i)=>{const g=x.createRadialGradient(w*(.5+.38*Math.sin(t/90+i*2)),h*(.5+.38*Math.cos(t/70+i)),0,w/2,h/2,Math.max(w,h)*.75);g.addColorStop(0,c+'aa');g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(0,0,w,h)});x.globalCompositeOperation='source-over'};
+const cv=$('cv'),cv2=$('cv2');let tick=0,cur=null;
+
+const loop=()=>{const t=now();
+ if(!body.classList.contains('sub')){
+  if(!drag){
+   if(target!==null){rot+=(target-rot)*.09;if(Math.abs(target-rot)<1e-4)rot=target;if(t-lastAct>3500&&!hover)target=null}
+   else{rot+=vel;vel*=.93;if(snapPending&&Math.abs(vel)<.003){snapPending=false;target=snap();lastAct=t}
+    else if(!snapPending&&!paused&&!hover&&t-lastAct>3500)rot-=.0017}}
+  render();if(!paused){aur(cv,tick);tick++}}
+ else if(cur==='builds'&&!paused){aur(cv2,tick);tick++}
+ requestAnimationFrame(loop)};
+
+/* hash routing: #services, #builds ... ; anything else shows the ring */
+const pgs=ids.map(id=>$('p-'+id));
+pgs.forEach(p=>{p.inert=true});
+const show=(id,anim)=>{body.classList.add('sub');stage.inert=true;
+ pgs.forEach(p=>{const on=p.id==='p-'+id;p.classList.toggle('on',on);p.inert=!on;if(on){p.scrollTop=0;reveal(p)}});
+ setTimeout(()=>$('h-'+id).focus({preventScroll:true}),anim?450:0);if(reduce||paused)aur(cv2,0)};
+const route=anim=>{const h=decodeURIComponent(location.hash.slice(1)),id=ids.includes(h)?h:null;if(id===cur)return;const prev=cur;cur=id;
+ if(id){const i=ids.indexOf(id);if(anim&&!prev&&!reduce){target=frontOf(i);lastAct=now();setTimeout(()=>{if(cur===id)show(id,true)},360)}else{if(!prev)rot=frontOf(i);show(id,anim)}}
+ else{body.classList.remove('sub');stage.inert=false;pgs.forEach(p=>{p.classList.remove('on');p.inert=true});
+  if(prev){const i=ids.indexOf(prev);rot=frontOf(i);target=rot;lastAct=now();render();setTimeout(()=>cards[i].focus({preventScroll:true}),anim?300:0)}}};
+addEventListener('hashchange',()=>route(true));
+render();aur(cv,0);route(false);
+if(reduce)$('hint').textContent='drag, scroll or arrow keys · tap a card';
+requestAnimationFrame(loop);
+
+const pb=$('pause');pb.addEventListener('click',()=>{paused=!paused;pb.setAttribute('aria-pressed',paused);pb.textContent=paused?'▶':'❚❚';pb.setAttribute('aria-label',paused?'Play motion':'Pause motion');document.documentElement.classList.toggle('paused',paused)});
+const bb=$('bigger');bb.addEventListener('click',()=>{const on=document.documentElement.classList.toggle('big');bb.setAttribute('aria-pressed',on)});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
