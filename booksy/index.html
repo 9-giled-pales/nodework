@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nodework for Barbershops — Your Booksy Bill Goes Up January 11</title>
+<meta name="description" content="Booksy's price rises to $34.99 + $20 per team member on January 11. Two ways to make it make sense: run everything you're already paying for, or stop paying per chair. Nodework, Camarillo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0d;--ink:#f1f1f1;--mute:#9a9a9a;--t:#2ab3b1;--glow:#ff8a3d;--g:linear-gradient(90deg,#00b8d9,#3fe08a,#ffd54a);--card:#141416;--line:#26262a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 "DM Sans",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(600px 400px at 85% 10%,rgba(0,184,217,.16),transparent),radial-gradient(500px 400px at 10% 80%,rgba(255,213,74,.08),transparent),linear-gradient(var(--line) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/64px 64px;opacity:.85}
+a{color:var(--t)}
+.w{max-width:1000px;margin:0 auto;padding:0 20px}
+header{padding:22px 0 0;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:Unbounded,sans-serif;font-weight:900;font-size:1.3rem;letter-spacing:.04em;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
+.back{color:var(--mute);text-decoration:none;font-size:.95rem}
+.back:hover{color:var(--ink)}
+.eye{font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.18em;font-size:.78rem;color:var(--t)}
+h1{font-family:Unbounded,sans-serif;font-weight:700;font-size:clamp(1.7rem,5.2vw,2.9rem);line-height:1.15;margin:.35em 0 .4em}
+h2{font-family:Unbounded,sans-serif;font-weight:700;font-size:clamp(1.25rem,3.4vw,1.7rem);line-height:1.25;margin:0 0 .5em}
+.lead{font-size:1.15rem;color:#d8d8d8;max-width:44em}
+section{padding:34px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:1rem}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-family:"IBM Plex Mono",monospace;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+td.save{color:#3fe08a;font-weight:700}
+td.na{color:var(--mute)}
+tr.hl td{background:rgba(62,224,138,.06)}
+.note{color:var(--mute);font-size:.93rem}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+.tag{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#0b0b0d;background:var(--g);border-radius:99px;padding:3px 10px;margin-bottom:10px}
+ul{margin:.4em 0 .6em;padding-left:1.2em}
+li{margin:.3em 0}
+.honest{border-left:3px solid var(--glow);padding:4px 0 4px 14px;color:#d8d8d8}
+form{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){form{grid-template-columns:1fr 1fr}form .full{grid-column:1/-1}}
+label{display:block;font-size:.92rem;color:var(--mute)}
+input,select,textarea{width:100%;margin-top:5px;background:#0e0e10;border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;padding:11px 13px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--t);outline-offset:1px}
+.btn{appearance:none;border:0;border-radius:99px;background:var(--ink);color:#0b0b0d;font:inherit;font-weight:700;padding:12px 30px;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:wait}
+#ok{color:var(--t);margin-left:12px}
+#ai-blueprint{white-space:pre-wrap;margin-top:16px;padding:16px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font:inherit;line-height:1.5;display:none}
+footer{padding:38px 0 46px;color:var(--mute);font-size:.92rem}
+strong{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="w">
+<header>
+  <a class="logo" href="/">NODEWORK</a>
+  <a class="back" href="/">← nodework.org</a>
+</header>
+
+<section>
+  <span class="eye">For barbershops &amp; salons on Booksy · Camarillo</span>
+  <h1>Your Booksy bill goes up January 11.</h1>
+  <p class="lead">On the first billing cycle on or after January 11, 2027, Booksy goes to <strong>$34.99 a month — plus $20 for every additional team member, no cap</strong>. There are two ways to make that bill make sense. I can do either one for you.</p>
+</section>
+
+<section>
+  <h2>The math, in chairs</h2>
+  <div class="card">
+    <table>
+      <tr><th>Team size</th><th>Booksy / mo</th><th>Square Plus / mo</th><th>You keep</th></tr>
+      <tr><td>1 (solo)</td><td>$34.99</td><td>$49</td><td class="na">Play A — see below</td></tr>
+      <tr><td>2</td><td>$54.99</td><td>$49</td><td class="save">$5.99/mo</td></tr>
+      <tr class="hl"><td>4</td><td>$94.99</td><td>$49</td><td class="save">$45.99/mo</td></tr>
+      <tr class="hl"><td>5</td><td>$114.99</td><td>$49</td><td class="save">$65.99/mo</td></tr>
+      <tr class="hl"><td>10</td><td>$214.99</td><td>$49</td><td class="save">$165.99/mo</td></tr>
+    </table>
+    <p class="note">Booksy: $34.99 first user + $20 per additional team member, uncapped. Square Appointments Plus: $49 per location, unlimited staff (a free tier also exists at $0). Prices as published, December 2026.</p>
+  </div>
+</section>
+
+<section>
+  <div class="grid">
+    <div class="card">
+      <span class="tag">Play A · Solo &amp; small shops</span>
+      <h2>It's already in your Booksy. I run it.</h2>
+      <p>Booksy already includes the tools that bring clients back — a rebooking invite 3 weeks after a visit, lapsed-client reactivation, first-visit thank-yous, 2,000 marketing texts a month. On most accounts they're <strong>switched off</strong>, and nobody works the replies.</p>
+      <ul>
+        <li>I turn the campaigns on and run them</li>
+        <li>I clean up your client list so messages actually reach people</li>
+        <li>I work the replies and send you a one-page monthly report of who rebooked</li>
+      </ul>
+      <p class="note">One recovered regular covers the fee. You're not buying a feature — you're buying the thing being on, and tended.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Play B · 3+ chairs</span>
+      <h2>Stop paying per chair.</h2>
+      <p>Done-for-you migration from Booksy to Square Appointments: same booking page, same client list, flat price no matter how many chairs you add.</p>
+      <ul>
+        <li>Client list exported and rebuilt, services and staff set up</li>
+        <li>No-show policy and deposits configured</li>
+        <li>Your team walked through it before the switch flips</li>
+        <li>Play A on top afterward, so rebooking keeps running</li>
+      </ul>
+      <p class="note">At 5 chairs the switch saves about $66 a month, every month — the migration pays for itself out of that.</p>
+    </div>
+  </div>
+  <div class="honest">
+    <p><strong>The honest costs of switching, up front:</strong> you lose Booksy's marketplace discovery — some shops do get real new clients from it (and its Boost program takes 30% of a new client's first visit, which owners either love or hate). Square also charges more on card-on-file fees (3.5% + 15¢ vs Booksy's 2.69% + 30¢). If the marketplace feeds you, Play A is probably your play. I'll tell you which one fits your shop, even if it's the cheaper one for me.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Get your shop's blueprint</h2>
+  <p class="lead">Tell me what you'd automate first and a short blueprint comes back on the spot — which play fits a shop like yours and what to switch on first.</p>
+  <div class="card">
+    <form id="f">
+      <label>Name<input id="fn" autocomplete="name" required></label>
+      <label>Email<input id="fe" type="email" autocomplete="email" required></label>
+      <label class="full">What would you automate first?<textarea id="fm" rows="4"></textarea></label>
+      <div class="full"><button class="btn" type="submit">Send</button><span id="ok" aria-live="polite"></span></div>
+    </form>
+    <pre id="ai-blueprint"></pre>
+  </div>
+  <p class="note">Run by Nodework, a one-person automation shop in Camarillo. Rather talk? <a href="mailto:contact@nodework.org">contact@nodework.org</a></p>
+</section>
+
+<footer>
+  Nodework · Camarillo, California · <a href="/">nodework.org</a>
+</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=e.target.querySelector('button'),ok=$('ok'),box=$('ai-blueprint');
+  const goal='Barbershop on Booksy in Camarillo (submitted via the nodework.org Booksy page). Booksy price rises to $34.99 + $20 per extra team member on Jan 11, 2027; Square Appointments Plus is $49 flat per location. Recommend which fits this shop: Play A (stay on Booksy, activate and run its built-in rebooking/reactivation campaigns) or Play B (migrate to Square). What they would automate first: '+($('fm').value||'not specified');
+  btn.disabled=true;ok.textContent='Drafting your blueprint…';box.style.display='none';box.textContent='';
+  try{
+    const payload=JSON.stringify({name:$('fn').value,email:$('fe').value,workflow_goal:goal});
+    let r=null,lastErr=null;
+    for(let attempt=0;attempt<2;attempt++){
+      try{
+        r=await fetch('https://nodework-triage-918383150535.us-west1.run.app/triage',{method:'POST',headers:{'Content-Type':'application/json'},body:payload});
+        if(r.ok||r.status<500)break;
+        lastErr=new Error('triage HTTP '+r.status);r=null;
+      }catch(fe){lastErr=fe;r=null}
+      if(attempt===0)await new Promise(res=>setTimeout(res,1200));
+    }
+    if(!r)throw lastErr||new Error('triage unreachable');
+    if(!r.ok)throw new Error('triage HTTP '+r.status);
+    const d=await r.json();
+    ok.textContent='Blueprint ready — we will follow up at '+$('fe').value;
+    box.textContent=d.proposal||'Received!';
+    box.style.display='block';
+    e.target.reset();
+  }catch(err){ok.textContent='Could not reach the blueprint engine right now — please try again, or email contact@nodework.org.'}
+  finally{btn.disabled=false}
+});
+</script>
+</body>
+</html>
