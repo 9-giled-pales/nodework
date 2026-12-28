@@ -345,7 +345,21 @@ $('facts').innerHTML=A.facts.map(([k,v])=>`<div><span>${esc(k)}</span><span>${es
 /* contact */
 $('h-contact').innerHTML=head2(SITE.contact.heading);
 $('contactIntro').innerHTML=`${esc(SITE.contact.intro)} Email ${mail} or find me on ${li}.`;
-$('f').addEventListener('submit',e=>{e.preventDefault();$('ok').textContent='Preview only: this form needs your email hooked up.';e.target.reset()});
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=e.target.querySelector('button'),ok=$('ok');
+  let box=$('ai-blueprint');
+  if(!box){box=document.createElement('pre');box.id='ai-blueprint';box.style.cssText='white-space:pre-wrap;margin-top:16px;padding:16px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font:inherit;line-height:1.5';e.target.after(box)}
+  btn.disabled=true;ok.textContent='Drafting automation blueprint...';box.textContent='';
+  try{
+    const r=await fetch('https://nodework-triage-918383150535.us-west1.run.app/triage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('fn').value,email:$('fe').value,workflow_goal:$('fm').value})});
+    const d=await r.json();
+    ok.textContent='Blueprint ready — we will follow up at '+$('fe').value;
+    box.textContent=d.proposal||'Received!';
+    e.target.reset();
+  }catch(err){ok.textContent='Could not reach triage engine right now — please try again.'}
+  finally{btn.disabled=false}
+});
 
 const ck=()=>{const d=new Date(),a=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),b=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',timeZone:'UTC'});document.querySelectorAll('.c1').forEach(e=>e.textContent=a);document.querySelectorAll('.c2').forEach(e=>e.textContent=b)};ck();setInterval(ck,15000);
 
