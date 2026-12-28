@@ -163,8 +163,7 @@ h3.sub{font:700 clamp(18px,2vw,24px) Unbounded;text-transform:uppercase;margin:4
 
 <section class="page" id="p-results" aria-labelledby="h-results"><div class="pbar"></div>
   <div class="w sec"><span class="eye">Results</span><h2 class="U r" id="h-results" tabindex="-1"></h2>
-  <div class="stats" id="stats"></div>
-  <blockquote class="r"><span id="quote"></span><cite id="quoteBy"></cite></blockquote></div>
+  <div class="stats" id="stats"></div></div>
   <div class="tail"></div></section>
 
 <section class="page" id="p-capabilities" aria-labelledby="h-capabilities"><div class="pbar"></div>
@@ -185,7 +184,7 @@ h3.sub{font:700 clamp(18px,2vw,24px) Unbounded;text-transform:uppercase;margin:4
 <section class="page" id="p-contact" aria-labelledby="h-contact"><div class="pbar"></div>
   <div class="w sec"><span class="eye">Contact</span><h2 class="U r" id="h-contact" tabindex="-1"></h2>
   <p class="lead r" id="contactIntro"></p>
-  <form id="f" class="r"><label>Name<input id="fn" autocomplete="name" required></label><label>Email<input id="fe" type="email" autocomplete="email" required></label><label class="full">What would you automate first?<textarea id="fm" rows="4"></textarea></label><div class="full"><button class="btn f">Send</button> <span id="ok" aria-live="polite" style="color:var(--t);margin-left:12px"></span></div></form></div>
+  <div class="r" id="contactActions" style="display:flex;flex-wrap:wrap;gap:18px"></div></div>
   <div class="tail"></div></section>
 </main>
 <script>
@@ -199,7 +198,6 @@ h3.sub{font:700 clamp(18px,2vw,24px) Unbounded;text-transform:uppercase;margin:4
      SITE.process, SITE.about, SITE.contact
    - A build's status is 'built' (done) or 'planned' (on your list).
      When you finish a planned build, change it to 'built' and add a result.
-   - Words in [square brackets] are placeholders still to fill in.
    ===================================================================== */
 const SITE={
  brand:'NODEWORK',
@@ -213,11 +211,11 @@ const SITE={
  cards:[
   {page:'services',     title:'Services',     label:'what I automate',  color:'#0f2b33', lines:['Device provisioning','Monitoring & alerts','Firewall & VPN'], blurb:'Six kinds of network busywork I take off your plate.'},
   {page:'builds',       title:'Builds',       label:'built + planned',  color:'#2a1d40', lines:['Provisioning scripts','Azure VPN Gateway','+ 7 planned builds'], blurb:'What I have built, and what I am building next.'},
-  {page:'results',      title:'Results',      label:'what it gives back',color:'#3a2416', lines:['15 hrs a week saved','~$20K a year','6,000+ devices'], blurb:'Numbers from my provisioning and NOC work.'},
+  {page:'results',      title:'Results',      label:'what it gives back',color:'#3a2416', lines:['Scripted provisioning','Azure VPN access','6,000+ devices'], blurb:'Examples from my provisioning, VPN and NOC work.'},
   {page:'capabilities', title:'Capabilities', label:'12 skills',        color:'#13301f', lines:['BGP · OSPF','MikroTik · Cisco','Zabbix · Nautobot'], blurb:'Routing, wireless, security, cloud and scripting.'},
   {page:'process',      title:'Process',      label:'4 steps',          color:'#3a1624', lines:['Map','Build','Prove, then hand over'], blurb:'How a project runs from first call to hand-over.'},
   {page:'about',        title:'About',        label:'who builds it',    color:'#22223a', lines:['Joseph Chapman','Tier 3 NOC · Network Eng.','CCNA · Security+ · Azure'], blurb:'Who I am and where I work.'},
-  {page:'contact',      title:'Contact',      label:"let's talk",       color:'#163a40', lines:['Camarillo, CA','Email or LinkedIn','Reply in [N] days'], blurb:'Send a note about what you want automated.'}
+  {page:'contact',      title:'Contact',      label:"let's talk",       color:'#163a40', lines:['Camarillo, CA','Email or LinkedIn','Discuss your project'], blurb:'Send a note about what you want automated.'}
  ],
 
  services:{heading:['What I','automate'], intro:"I'm Joseph Chapman, a Tier 3 NOC technician and network engineer. I build automation that removes manual provisioning and diagnostic work.",
@@ -234,7 +232,7 @@ const SITE={
   planIntro:'Next up, in the order I plan to build them. Each one becomes a finished build here when it is done.',
   items:[
    // [name, area, card color, [three short lines], status]
-   ['Device provisioning','python','#0f2b33',['Provisioning steps scripted','Manual setup removed','15 hrs a week saved'],'built'],
+   ['Device provisioning','python','#0f2b33',['Provisioning steps scripted','Repeatable configurations','Less manual setup'],'built'],
    ['Azure VPN Gateway','cloud networking','#2a1d40',['Certificate sign-in','Site-to-site via NordLayer','Remote staff access'],'built'],
    ['Cisco training lab','training','#3a2416',['GNS + Dynamips','16 ASA firewalls','40+ routers and switches'],'built'],
    ['Network health watch','monitoring','#13301f',['Zabbix + The Dude','SNMP polling','6,000+ devices'],'built'],
@@ -247,8 +245,7 @@ const SITE={
    ['Billing vs service check','netsuite · nautobot','#13301f',['Active services in NetSuite','Matched to live devices','Mismatch report'],'planned']]},
 
  results:{heading:['What it','gives back'],
-  stats:[['15 hrs','of manual provisioning work saved each week with Python scripts'],['~$20K','a year saved by that same provisioning automation'],['6,000+','devices across 200+ tower sites monitored and troubleshot']],
-  quote:'“[A quote from a teammate or client about the time your automation saved them.]”', quoteBy:'[Name] · [Role, Company]'},
+  stats:[['Python','Repeatable device provisioning instead of manual configuration'],['Azure','Certificate-based VPN access for remote staff'],['6,000+','devices across 200+ tower sites monitored and troubleshot']]},
 
  capabilities:{heading:['What I can','build'], perPage:6,
   rows:[
@@ -270,12 +267,10 @@ const SITE={
 
  about:{heading:["Hi, I'm",'Joseph Chapman'],
   text:["I'm a Tier 3 NOC technician at Geolinks, a wireless ISP, and a network engineer at EMR CPR, a managed service provider. I monitor and troubleshoot a service-provider network of 6,000+ devices across 200+ tower sites.",
-        "I also run enterprise firewalls, VPNs and Azure networking, and I build Python automation that removes manual provisioning and diagnostic work.",
-        "[How you like to work with a client: remote, on site, short projects or ongoing support.]"],
-  facts:[['Based in','Camarillo, CA'],['Now','Tier 3 NOC, Geolinks · Network Engineer, EMR CPR'],['In IT since','2021'],['Certifications','CCNA, Security+, Azure Administrator Associate, A+'],['Scripting','Python, PowerShell'],['Availability','[Open for new work]']]},
+        "I also run enterprise firewalls, VPNs and Azure networking, and I build Python automation that removes manual provisioning and diagnostic work."],
+  facts:[['Based in','Camarillo, CA'],['Now','Tier 3 NOC, Geolinks · Network Engineer, EMR CPR'],['In IT since','2021'],['Certifications','CCNA, Security+, Azure Administrator Associate, A+'],['Scripting','Python, PowerShell']]},
 
- contact:{heading:["Let's",'talk'], intro:'Tell me what your team does by hand. I usually reply within [N] days.'},
- footerNote:'The quote is a placeholder. The form is a preview.'
+ contact:{heading:["Let's",'talk'], intro:'Tell me what you’re trying to improve.'}
 };
 /* ======================= end of the text block ======================= */
 
@@ -302,7 +297,7 @@ const cards=[...ring.children];
 
 /* tab bar, links to the other pages, and footer on every page */
 const mail=`<a class="lk" href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>`,li=`<a class="lk" href="${esc(SITE.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`;
-const foot=`<footer class="m"><span>© ${esc(SITE.name)} · ${mail} · ${esc(SITE.location)}<br>${esc(SITE.footerNote)}</span><div class="c"><span>local<b class="c1">--:--</b></span><span>utc<b class="c2">--:--</b></span></div></footer>`;
+const foot=`<footer class="m"><span>© ${esc(SITE.name)} · ${mail} · ${esc(SITE.location)}</span><div class="c"><span>local<b class="c1">--:--</b></span><span>utc<b class="c2">--:--</b></span></div></footer>`;
 ids.forEach((id,i)=>{const pg=$('p-'+id);
  pg.querySelector('.pbar').innerHTML=`<a class="tab back" href="#all">← All pages</a>`+pages.map(p=>`<a class="tab" href="#${p.page}"${p.page===id?' aria-current="page"':''}>${esc(p.title)}</a>`).join('');
  const nx=pages[(i+1)%n],others=pages.filter(p=>p.page!==id);
@@ -325,7 +320,6 @@ if(!$('bPlan').children.length){$('planHead').hidden=$('planIntro').hidden=true}
 /* results */
 const RS=SITE.results;$('h-results').innerHTML=head2(RS.heading);
 $('stats').innerHTML=RS.stats.map(([b,p])=>`<div class="stat r"><b class="gr">${esc(b)}</b><p>${esc(p)}</p></div>`).join('');
-$('quote').textContent=RS.quote;$('quoteBy').textContent=RS.quoteBy;
 
 /* capabilities */
 const C=SITE.capabilities;$('h-capabilities').innerHTML=head2(C.heading);
@@ -345,7 +339,7 @@ $('facts').innerHTML=A.facts.map(([k,v])=>`<div><span>${esc(k)}</span><span>${es
 /* contact */
 $('h-contact').innerHTML=head2(SITE.contact.heading);
 $('contactIntro').innerHTML=`${esc(SITE.contact.intro)} Email ${mail} or find me on ${li}.`;
-$('f').addEventListener('submit',e=>{e.preventDefault();$('ok').textContent='Preview only: this form needs your email hooked up.';e.target.reset()});
+$('contactActions').innerHTML=`<a class="btn f" href="mailto:${esc(SITE.email)}">Email me</a><a class="btn" href="${esc(SITE.linkedin)}" target="_blank" rel="noopener">Connect on LinkedIn</a>`;
 
 const ck=()=>{const d=new Date(),a=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),b=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',timeZone:'UTC'});document.querySelectorAll('.c1').forEach(e=>e.textContent=a);document.querySelectorAll('.c2').forEach(e=>e.textContent=b)};ck();setInterval(ck,15000);
 
