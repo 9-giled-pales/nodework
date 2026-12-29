@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nodework, signal mix</title>
+<title>Nodework | Network Engineering &amp; Automation</title>
 <meta name="claude:search" content="A dark, glowing sci-fi site for a solo automation engineer on near-black with a faint grid, teal accents and a cyan to yellow gradient. The home page is a slowly spinning 3D ring of colored info cards around a big headline inside a spinning arc with crosshairs; you can drag, scroll or use arrow keys to spin it, and each card opens its own page: services, builds (finished and planned), results, capabilities, process, about and contact. Every page has a tab bar and cards linking to the other pages, plus a contact form and live clocks. Similar to an experimental studio or heads-up-display site.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
@@ -164,7 +164,7 @@ h3.sub{font:700 clamp(18px,2vw,24px) Unbounded;text-transform:uppercase;margin:4
 <section class="page" id="p-results" aria-labelledby="h-results"><div class="pbar"></div>
   <div class="w sec"><span class="eye">Results</span><h2 class="U r" id="h-results" tabindex="-1"></h2>
   <div class="stats" id="stats"></div>
-  <blockquote class="r"><span id="quote"></span><cite id="quoteBy"></cite></blockquote></div>
+  </div>
   <div class="tail"></div></section>
 
 <section class="page" id="p-capabilities" aria-labelledby="h-capabilities"><div class="pbar"></div>
@@ -185,7 +185,7 @@ h3.sub{font:700 clamp(18px,2vw,24px) Unbounded;text-transform:uppercase;margin:4
 <section class="page" id="p-contact" aria-labelledby="h-contact"><div class="pbar"></div>
   <div class="w sec"><span class="eye">Contact</span><h2 class="U r" id="h-contact" tabindex="-1"></h2>
   <p class="lead r" id="contactIntro"></p>
-  <form id="f" class="r"><label>Name<input id="fn" autocomplete="name" required></label><label>Email<input id="fe" type="email" autocomplete="email" required></label><label class="full">What would you automate first?<textarea id="fm" rows="4"></textarea></label><div class="full"><button class="btn f">Send</button> <span id="ok" aria-live="polite" style="color:var(--t);margin-left:12px"></span></div></form></div>
+  <form id="f" class="r"><label>Name<input id="fn" autocomplete="name" required></label><label>Email<input id="fe" type="email" autocomplete="email" required></label><label class="full">What would you automate first?<textarea id="fm" rows="4"></textarea></label><div class="full"><button class="btn f">Get blueprint</button> <span id="ok" aria-live="polite" style="color:var(--t);margin-left:12px"></span></div></form></div>
   <div class="tail"></div></section>
 </main>
 <script>
@@ -199,7 +199,6 @@ h3.sub{font:700 clamp(18px,2vw,24px) Unbounded;text-transform:uppercase;margin:4
      SITE.process, SITE.about, SITE.contact
    - A build's status is 'built' (done) or 'planned' (on your list).
      When you finish a planned build, change it to 'built' and add a result.
-   - Words in [square brackets] are placeholders still to fill in.
    ===================================================================== */
 const SITE={
  brand:'NODEWORK',
@@ -213,11 +212,11 @@ const SITE={
  cards:[
   {page:'services',     title:'Services',     label:'what I automate',  color:'#0f2b33', lines:['Device provisioning','Monitoring & alerts','Firewall & VPN'], blurb:'Six kinds of network busywork I take off your plate.'},
   {page:'builds',       title:'Builds',       label:'built + planned',  color:'#2a1d40', lines:['Provisioning scripts','Azure VPN Gateway','+ 7 planned builds'], blurb:'What I have built, and what I am building next.'},
-  {page:'results',      title:'Results',      label:'what it gives back',color:'#3a2416', lines:['15 hrs a week saved','~$20K a year','6,000+ devices'], blurb:'Numbers from my provisioning and NOC work.'},
+  {page:'results',      title:'Results',      label:'what it gives back',color:'#3a2416', lines:['Scripted provisioning','Remote VPN access','6,000+ devices'], blurb:'Examples from my provisioning, cloud networking and NOC work.'},
   {page:'capabilities', title:'Capabilities', label:'12 skills',        color:'#13301f', lines:['BGP · OSPF','MikroTik · Cisco','Zabbix · Nautobot'], blurb:'Routing, wireless, security, cloud and scripting.'},
   {page:'process',      title:'Process',      label:'4 steps',          color:'#3a1624', lines:['Map','Build','Prove, then hand over'], blurb:'How a project runs from first call to hand-over.'},
   {page:'about',        title:'About',        label:'who builds it',    color:'#22223a', lines:['Joseph Chapman','Tier 3 NOC · Network Eng.','CCNA · Security+ · Azure'], blurb:'Who I am and where I work.'},
-  {page:'contact',      title:'Contact',      label:"let's talk",       color:'#163a40', lines:['Camarillo, CA','Email or LinkedIn','Reply in [N] days'], blurb:'Send a note about what you want automated.'}
+  {page:'contact',      title:'Contact',      label:"let's talk",       color:'#163a40', lines:['Camarillo, CA','Email or LinkedIn','Automation blueprint'], blurb:'Describe your workflow to get an AI-drafted starting point.'}
  ],
 
  services:{heading:['What I','automate'], intro:"I'm Joseph Chapman, a Tier 3 NOC technician and network engineer. I build automation that removes manual provisioning and diagnostic work.",
@@ -234,7 +233,7 @@ const SITE={
   planIntro:'Next up, in the order I plan to build them. Each one becomes a finished build here when it is done.',
   items:[
    // [name, area, card color, [three short lines], status]
-   ['Device provisioning','python','#0f2b33',['Provisioning steps scripted','Manual setup removed','15 hrs a week saved'],'built'],
+   ['Device provisioning','python','#0f2b33',['Provisioning steps scripted','Repeatable setup','Python automation'],'built'],
    ['Azure VPN Gateway','cloud networking','#2a1d40',['Certificate sign-in','Site-to-site via NordLayer','Remote staff access'],'built'],
    ['Cisco training lab','training','#3a2416',['GNS + Dynamips','16 ASA firewalls','40+ routers and switches'],'built'],
    ['Network health watch','monitoring','#13301f',['Zabbix + The Dude','SNMP polling','6,000+ devices'],'built'],
@@ -247,8 +246,7 @@ const SITE={
    ['Billing vs service check','netsuite · nautobot','#13301f',['Active services in NetSuite','Matched to live devices','Mismatch report'],'planned']]},
 
  results:{heading:['What it','gives back'],
-  stats:[['15 hrs','of manual provisioning work saved each week with Python scripts'],['~$20K','a year saved by that same provisioning automation'],['6,000+','devices across 200+ tower sites monitored and troubleshot']],
-  quote:'“[A quote from a teammate or client about the time your automation saved them.]”', quoteBy:'[Name] · [Role, Company]'},
+  stats:[['Python','Scripts for repeatable device provisioning'],['Azure','VPN Gateway with certificate-based remote access'],['6,000+','devices across 200+ tower sites monitored and troubleshot']]}, 
 
  capabilities:{heading:['What I can','build'], perPage:6,
   rows:[
@@ -271,11 +269,11 @@ const SITE={
  about:{heading:["Hi, I'm",'Joseph Chapman'],
   text:["I'm a Tier 3 NOC technician at Geolinks, a wireless ISP, and a network engineer at EMR CPR, a managed service provider. I monitor and troubleshoot a service-provider network of 6,000+ devices across 200+ tower sites.",
         "I also run enterprise firewalls, VPNs and Azure networking, and I build Python automation that removes manual provisioning and diagnostic work.",
-        "[How you like to work with a client: remote, on site, short projects or ongoing support.]"],
-  facts:[['Based in','Camarillo, CA'],['Now','Tier 3 NOC, Geolinks · Network Engineer, EMR CPR'],['In IT since','2021'],['Certifications','CCNA, Security+, Azure Administrator Associate, A+'],['Scripting','Python, PowerShell'],['Availability','[Open for new work]']]},
+        "I focus on practical solutions that are documented, testable and easy for a team to maintain."],
+  facts:[['Based in','Camarillo, CA'],['Now','Tier 3 NOC, Geolinks · Network Engineer, EMR CPR'],['In IT since','2021'],['Certifications','CCNA, Security+, Azure Administrator Associate, A+'],['Scripting','Python, PowerShell']]},
 
- contact:{heading:["Let's",'talk'], intro:'Tell me what your team does by hand. I usually reply within [N] days.'},
- footerNote:'The quote is a placeholder. The form is a preview.'
+ contact:{heading:["Let's",'talk'], intro:'Tell me what your team does by hand. Get an AI-drafted automation blueprint, or reach out directly to discuss your project.'},
+ footerNote:'Network engineering · automation · technical consulting'
 };
 /* ======================= end of the text block ======================= */
 
@@ -325,7 +323,6 @@ if(!$('bPlan').children.length){$('planHead').hidden=$('planIntro').hidden=true}
 /* results */
 const RS=SITE.results;$('h-results').innerHTML=head2(RS.heading);
 $('stats').innerHTML=RS.stats.map(([b,p])=>`<div class="stat r"><b class="gr">${esc(b)}</b><p>${esc(p)}</p></div>`).join('');
-$('quote').textContent=RS.quote;$('quoteBy').textContent=RS.quoteBy;
 
 /* capabilities */
 const C=SITE.capabilities;$('h-capabilities').innerHTML=head2(C.heading);
